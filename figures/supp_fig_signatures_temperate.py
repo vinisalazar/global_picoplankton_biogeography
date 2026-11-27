@@ -81,9 +81,18 @@ for col in cim.columns[:-1]:
 plotIndiv = plotIndiv.reset_index()
 
 
-plotIndiv["group"] = (
-    plotIndiv["group"].str.replace("UPWL", "CTEM").str.replace("SSTC", "SANT")
-)
+# Legacy province codes in the mixOmics outputs, mapped to the codes used in the paper.
+LEGACY = {
+    "SSTC": "OTEM",
+    "TCON": "SGYR",
+    "TGYR": "SGYR",
+    "UPWL": "CTEM",
+    "MEDI": "MTEM",
+    "NADR": "STEM",
+    "TROP": "TRLO",
+    "PEQD": "TRHI",
+}
+plotIndiv["group"] = plotIndiv["group"].replace(LEGACY)
 
 
 to_be_renamed_ix = plotIndiv[
@@ -165,7 +174,7 @@ gs = mpl.gridspec.GridSpec(
 )
 
 axes = g.figure.add_subplot(gs[0]), g.figure.add_subplot(gs[1])
-sample_markers = {"SANT": "<", "NADR": ">", "MEDI": "p", "CTEM": "P"}
+sample_markers = {"OTEM": "<", "STEM": ">", "MTEM": "p", "CTEM": "P"}
 var_markers = {
     "Taxonomy": "D",
     "Environment": "X",
@@ -285,7 +294,9 @@ for ix, row in plotVar.iterrows():
                 weight="semibold",
             )
 
-plotVar_.legend(loc="lower left")
+# Block names as in the published legend (recent matplotlib prints "_" literally under usetex).
+for t in plotVar_.legend(loc="lower left").get_texts():
+    t.set_text(t.get_text().replace("_", " "))
 g.fig.text(
     0.03, 0.96, "\\textbf{A}", fontsize=20, weight="bold", ha="left", va="center"
 )
@@ -298,6 +309,7 @@ g.fig.text(
 
 
 plt.savefig("../final_draft_imgs/supp_fig_temp_signatures.pdf", bbox_inches="tight")
+plt.savefig("../final_draft_imgs/supp_fig_temp_signatures.png", dpi=600, bbox_inches="tight")
 
 
 plotVar_tax = plotVar.merge(

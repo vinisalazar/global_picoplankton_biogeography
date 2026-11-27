@@ -71,7 +71,18 @@ for col in cim.columns[:-1]:
         col_colors.append("#7F7F7F")
 
 
-plotIndiv["group"] = plotIndiv["group"].str.replace("TCON", "TGYR")
+# Legacy province codes in the mixOmics outputs, mapped to the codes used in the paper.
+LEGACY = {
+    "SSTC": "OTEM",
+    "TCON": "SGYR",
+    "TGYR": "SGYR",
+    "UPWL": "CTEM",
+    "MEDI": "MTEM",
+    "NADR": "STEM",
+    "TROP": "TRLO",
+    "PEQD": "TRHI",
+}
+plotIndiv["group"] = plotIndiv["group"].replace(LEGACY)
 plotIndiv = plotIndiv.reset_index()
 
 
@@ -163,7 +174,7 @@ gs = mpl.gridspec.GridSpec(
 )
 
 axes = g.figure.add_subplot(gs[0]), g.figure.add_subplot(gs[1])
-sample_markers = {"TROP": "o", "TGYR": "D", "PEQD": "s"}
+sample_markers = {"TRLO": "o", "SGYR": "D", "TRHI": "s"}
 var_markers = {
     "Taxonomy": "D",
     "Environment": "X",
@@ -217,7 +228,9 @@ circle = mpl.patches.Circle(
     (0, 0), 1, color="black", fill=False, lw=0.5, ls="--", zorder=0
 )
 plotVar_.add_artist(circle)
-plotVar_.legend(loc="lower left")
+# Block names as in the published legend (recent matplotlib prints "_" literally under usetex).
+for t in plotVar_.legend(loc="lower left").get_texts():
+    t.set_text(t.get_text().replace("_", " "))
 
 labels_to_add = {
     9: {"x": 0, "y": -0.1, "arrow": True, "ranks": "class order family"},
@@ -305,4 +318,7 @@ _ = g.fig.text(
 
 plt.savefig(
     "../final_draft_imgs/supp_fig_trop_signatures_genus.pdf", bbox_inches="tight"
+)
+plt.savefig(
+    "../final_draft_imgs/supp_fig_trop_signatures_genus.png", dpi=600, bbox_inches="tight"
 )

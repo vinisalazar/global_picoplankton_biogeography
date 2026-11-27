@@ -332,7 +332,7 @@ stacked_bar_phylum["sourmash_k_10_1487_25m"] = (
 )
 stacked_bar_phylum["sourmash_k_10_1487_25m"] = pd.Categorical(
     stacked_bar_phylum["sourmash_k_10_1487_25m"],
-    categories="APLR BPLR BALT CTEM OTEM STEM MTEM TGYR TRHI TRLO".split(),
+    categories="APLR BPLR BALT CTEM OTEM STEM MTEM SGYR TRHI TRLO".split(),
     ordered=True,
 )
 sort_order_phylum = {}
@@ -375,7 +375,7 @@ stacked_bar_family["sourmash_k_10_1487_25m"] = (
 )
 stacked_bar_family["sourmash_k_10_1487_25m"] = pd.Categorical(
     stacked_bar_family["sourmash_k_10_1487_25m"],
-    categories="APLR BPLR BALT CTEM OTEM STEM MTEM TGYR TRHI TRLO".split(),
+    categories="APLR BPLR BALT CTEM OTEM STEM MTEM SGYR TRHI TRLO".split(),
     ordered=True,
 )
 sort_order_family = {}

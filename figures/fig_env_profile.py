@@ -36,8 +36,7 @@ mpl.rc("text.latex", preamble=r"\usepackage{cmbright}")
 from cartopy import crs as ccrs
 from cartopy import feature as cfeature
 
-from scipy.stats import yeojohnson
-from sklearn.preprocessing import StandardScaler
+from sklearn.preprocessing import PowerTransformer, StandardScaler
 
 
 from pca import pca
@@ -75,23 +74,21 @@ def main():
 
     md = md.drop_duplicates(subset=env_cols)
 
-    data = md[env_cols].values
-    # Apply Box-Cox transformation to each column
-    transformed_data = np.empty_like(data, dtype=float)
-    lambda_values = []
+    data = md[env_cols].values.astype(float)
+    # z-score, then Yeo-Johnson (standardised). Yeo-Johnson on raw x + 1 gave extreme
+    # lambdas for several variables and collapsed them to near-constants.
+    X = PowerTransformer(method="yeo-johnson", standardize=True).fit_transform(
+        StandardScaler().fit_transform(data)
+    )
 
-    for i in range(data.shape[1]):
-        transformed_column, lambda_value = yeojohnson(
-            data[:, i] + 1
-        )  # Adding 1 to handle zero values
-        transformed_data[:, i] = transformed_column
-        lambda_values.append(lambda_value)
-
-    X = StandardScaler().fit_transform(transformed_data)
-
-    labels = env_cols
+    labels = [split_on_capitals(c) for c in env_cols]
     model = pca(n_components=3, normalize=True)
     results = model.fit_transform(X, col_labels=labels)
+    explained = 100 * np.asarray(model.results["model"].explained_variance_ratio_)
+    print_with_timestamp(
+        f"Explained variance (%): {np.round(explained, 2)}; "
+        f"PC1+2 {explained[:2].sum():.2f}; PC1-3 {explained.sum():.2f}"
+    )
 
     df_comp = results["PC"]
     df_comp.index = md.index
@@ -165,10 +162,10 @@ def main():
     # Add Natural Earth data
     map_ax.add_feature(
         cfeature.NaturalEarthFeature("physical", "land", "10m"),
-        ec="black",
+        edgecolor="black",
         lw=0.5,
         alpha=1,
-        color="#EFEFDB",
+        facecolor="#EFEFDB",
         zorder=1,
     )
     map_ax.add_feature(cfeature.LAKES, ec="black", lw=0.5, zorder=1)
@@ -253,15 +250,27 @@ def main():
         title=None,
         arrowdict={
             "weight": "bold",
+            # pca >= 2.x colours arrows and labels by loading strength; keep them black
+            "color_arrow": "k",
+            "color_text": "k",
         },
         visible=True,
         fig=fig,
     )
+    # pca >= 2.x appends the loading to each arrow label; keep the variable name only,
+    # and draw the labels above the sample markers so none is hidden
+    for t in biplot_ax.texts:
+        t.set_text(re.sub(r" \([-0-9.e+]+\)$", "", t.get_text()))
+        t.set_zorder(30)
     biplot_ax.tick_params(axis="x", labelsize=12)
     biplot_ax.tick_params(axis="y", labelsize=12)
-    biplot_ax.set_xlabel(biplot_ax.get_xlabel().replace("%", r"\%"), fontsize=14)
-    biplot_ax.set_ylabel(biplot_ax.get_ylabel().replace("%", r"\%"), fontsize=14)
-    biplot_ax.set_title(biplot_ax.get_title().replace("%", r"\%"), fontsize=16)
+    # pca truncates the percentages in its axis labels (45.39 -> 45.3); round instead
+    biplot_ax.set_xlabel(f"PC1 ({explained[0]:.1f}\\% expl.var)", fontsize=14)
+    biplot_ax.set_ylabel(f"PC2 ({explained[1]:.1f}\\% expl.var)", fontsize=14)
+    biplot_ax.set_title(
+        f"3 Principal Components explain [{explained.sum():.2f}\\%] of the variance",
+        fontsize=16,
+    )
 
     # Env cols:
     axes = [
@@ -304,11 +313,14 @@ def main():
     plot_data = df_all.copy()
     # plot_data = df_all.sample(int(1e5), random_state=42)
     del df_all
-    plot_data["province"] = (
-        plot_data["province"]
-        .astype(int)
-        .map({k: v["label"] for k, v in palettes["k_10"].items()})
-    )
+    if pd.api.types.is_numeric_dtype(plot_data["province"]):
+        plot_data["province"] = (
+            plot_data["province"]
+            .astype(int)
+            .map({k: v["label"] for k, v in palettes["k_10"].items()})
+        )
+    else:
+        plot_data["province"] = plot_data["province"].replace({"TGYR": "SGYR"})
     for col, (i, j) in zip(env_cols, axes):
         print_with_timestamp(f"Plotting '{col}' boxenplot.")
         ax = fig.add_subplot(gs[i, j])

@@ -192,10 +192,10 @@ def plot_models(
     # ax3.add_feature(cfeature.LAND, color="lightgray")
     ax3.add_feature(
         cfeature.NaturalEarthFeature("physical", "land", "10m"),
-        ec="black",
+        edgecolor="black",
         lw=1.2,
         alpha=1,
-        color="#EFEFDB",
+        facecolor="#EFEFDB",
         zorder=2,
     )
     ax3.add_feature(cfeature.LAKES, ec="black", lw=1.2, zorder=2)
@@ -331,7 +331,7 @@ def plot_models(
         "OTEM",
         "STEM",
         "MTEM",
-        "TGYR",
+        "SGYR",
         "TRLO",
         "TRHI",
         "APLR",

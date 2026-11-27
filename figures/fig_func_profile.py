@@ -51,22 +51,18 @@ plotIndiv_c1_2[rank] = pd.read_csv(
 plotIndiv_c3_4[rank] = pd.read_csv(
     f"{data_dir}/splsda_all_{rank}_ncompc3_4_keepX{keepX}_indiv.csv", index_col=0
 )
-plotIndiv_c1_2[rank]["group"] = (
-    plotIndiv_c1_2[rank]["group"]
-    .str.replace("SSTC", "OTEM")
-    .str.replace("TCON", "TGYR")
-    .str.replace("UPWL", "CTEM")
-    .str.replace("MEDI", "MTEM")
-    .str.replace("NADR", "STEM")
-)
-plotIndiv_c3_4[rank]["group"] = (
-    plotIndiv_c3_4[rank]["group"]
-    .str.replace("SSTC", "OTEM")
-    .str.replace("TCON", "TGYR")
-    .str.replace("UPWL", "CTEM")
-    .str.replace("MEDI", "MTEM")
-    .str.replace("NADR", "STEM")
-)
+# Legacy province codes in the mixOmics outputs, mapped to the codes used in the paper.
+LEGACY = {
+    "SSTC": "OTEM",
+    "TCON": "SGYR",
+    "UPWL": "CTEM",
+    "MEDI": "MTEM",
+    "NADR": "STEM",
+    "TROP": "TRLO",
+    "PEQD": "TRHI",
+}
+plotIndiv_c1_2[rank]["group"] = plotIndiv_c1_2[rank]["group"].replace(LEGACY)
+plotIndiv_c3_4[rank]["group"] = plotIndiv_c3_4[rank]["group"].replace(LEGACY)
 
 for k, v in counts.items():
     counts[k] = v.join(smd["sourmash_k_10_1487_25m"].astype(int), how="inner")
@@ -79,16 +75,8 @@ for contrib in ("max",):
         )
         df["abs_importance"] = df["importance"].apply(abs)
         df = df.sort_values("abs_importance").reset_index()
-        df.columns = [
-            i.replace("SSTC", "SANT").replace("TCON", "TGYR").replace("UPWL", "CTEM")
-            for i in df.columns
-        ]
-        df["GroupContrib"] = (
-            df["GroupContrib"]
-            .str.replace("SSTC", "SANT")
-            .str.replace("TCON", "TGYR")
-            .str.replace("UPWL", "CTEM")
-        )
+        df.columns = [LEGACY.get(i, i) for i in df.columns]
+        df["GroupContrib"] = df["GroupContrib"].replace(LEGACY)
         loadings[rank][contrib][f"comp{comp}"] = df
 
 palette = palettes["k_10"]

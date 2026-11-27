@@ -145,7 +145,8 @@ def main():
     # Increase the font size of colorbar ticks
     _ = p.cax.set_xticklabels(p.cax.get_xticklabels(), fontsize=12)
     _ = p.cax.xaxis.set_label_position("top")
-    _ = p.cax.set_xlabel("Correlation", fontsize=18, labelpad=10)
+    # The cim matrix is per-genome standardised CLR abundance (column z-scores), not a correlation
+    _ = p.cax.set_xlabel("Standardised CLR abundance (z-score)", fontsize=18, labelpad=10)
 
     # Increase the font size of col_color ticks
     _ = p.ax_col_colors.set_xticklabels(p.ax_col_colors.get_xticklabels(), fontsize=20)
