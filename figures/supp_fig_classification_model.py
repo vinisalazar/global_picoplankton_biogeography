@@ -347,8 +347,10 @@ y_all = smd.drop_duplicates("coords")["cluster"]
 # All classes
 classes_all = np.unique(y_all)
 y_bin_all = label_binarize(y_all, classes=classes_all)
+# The stratified split depends on the sorted class names; stratify on the original
+# TGYR label so the SGYR rename does not change the hold-out set (and the AUCs).
 X_train, X_test, y_train, y_test = train_test_split(
-    X_all, y_bin_all, test_size=test_size, random_state=0, stratify=y
+    X_all, y_bin_all, test_size=test_size, random_state=0, stratify=y.replace({"SGYR": "TGYR"})
 )
 clf_ = OneVsRestClassifier(
     RandomForestClassifier(n_estimators=100, random_state=random_state)
@@ -392,7 +394,7 @@ plot_roc_curve(
 )
 
 # Tropical classes
-prov_cat_df_trop = smd[smd["cluster"].isin("TGYR TRHI TRLO".split())]
+prov_cat_df_trop = smd[smd["cluster"].isin("SGYR TRHI TRLO".split())]
 X_trop = prov_cat_df_trop.drop_duplicates("coords")[env_cols]
 y_trop = prov_cat_df_trop.drop_duplicates("coords")["sourmash_k_10_1487_25m"].astype(
     str

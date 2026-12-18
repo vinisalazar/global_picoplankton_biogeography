@@ -196,7 +196,7 @@ palettes = {
         },
         5: {
             "description": "Subtropical oceanic gyres",
-            "label": "TGYR",
+            "label": "SGYR",
             "category": "TROP",
             "counts": 161,
             "color": get_cmap_ix(1, "tab20"),
@@ -254,7 +254,7 @@ palettes = {
             "description": "Mediterranean-like",
             "label": "MTEM",
             "category": "TEMP",
-            "counts": 159,
+            "counts": 82,
             "color": get_cmap_ix(17, "tab20"),
             "marker": "p",
         },
